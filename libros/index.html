@@ -464,10 +464,11 @@ $("floatWa").href = waLink("Hola BZ, tengo una consulta sobre los apuntes de la 
 $("cartList").addEventListener("change", e=>{ const s = e.target.closest("[data-term]"); if(!s) return; const it = cart.find(x=>x.i===+s.dataset.term); if(it){ it.term = s.value; saveCart(); } });
 $("buyBtn").onclick = ()=>{
   if(!cart.length) return;
+  if(!window.BZTienda){ alert("No pudimos abrir el pago. Revisá tu conexión y recargá la página, o mandanos el pedido por WhatsApp."); return; }
   $("cartWrap").hidden = true;
   BZTienda.checkout({kind:"utn", items: cart.map(x=>({src:KIND, i:x.i, id:x.id, q:x.q, term:x.term||"ninguna"})), onSent: ()=>{ cart = []; saveCart(); render(); }});
 };
-BZTienda.init("utn");
+if(window.BZTienda) BZTienda.init("utn");
 
 /* ===== enlace directo a una materia: #m123 ===== */
 function fromHash(){
