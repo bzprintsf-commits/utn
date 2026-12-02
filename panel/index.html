@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Uso interno BZ.">
+<title>Panel de impresión BZ</title>
+<meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Herramienta interna: 1) conectar con el repositorio  2) pegar el pedido de WhatsApp  3) lista de archivos para abrir e imprimir, con copias, hojas y total. Buscador para agregar a mano. */
+:root{
+  --bg:#F2F3F8; --paper:#FFFFFF; --ink:#151823; --muted:#5B6075; --line:#DCDFEA;
+  --navy:#14215E; --blue:#3F51C9; --blue-soft:#E3E7FB; --yellow:#F7B500; --pink:#E0245E;
+  --green:#1FA855; --green-soft:#DDF5E6; --green-ink:#126B35; --night:#0A0F2E; --neon:#3D5BFF;
+  --f-display:"Anton","Impact","Arial Narrow",sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1018; --paper:#171A26; --ink:#ECEEF6; --muted:#9EA3BA; --line:#2A2F44;
+  --navy:#B9C3FF; --blue:#6E7EF0; --blue-soft:#222A55; --yellow:#FFC93C; --pink:#FF5A8A;
+  --green-soft:#16331F; --green-ink:#7BE0A0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1018; --paper:#171A26; --ink:#ECEEF6; --muted:#9EA3BA; --line:#2A2F44;
+  --navy:#B9C3FF; --blue:#6E7EF0; --blue-soft:#222A55; --yellow:#FFC93C; --pink:#FF5A8A;
+  --green-soft:#16331F; --green-ink:#7BE0A0; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--night);color:#ECEEF6;border-bottom:4px solid var(--neon)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+header img{height:30px;display:block}
+header h1{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:1.6rem;margin:0;line-height:1}
+header small{color:#9EA3BA;font-weight:600}
+main{padding-block:20px 60px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.step{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.num{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--bg);display:grid;place-items:center;font-weight:700;flex:none}
+.step h2{font-size:1.05rem;margin:0}
+.step p{margin:0;color:var(--muted);font-size:.92rem;flex-basis:100%;padding-left:42px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;border-radius:10px;padding:9px 14px;text-decoration:none;border:2px solid transparent;cursor:pointer;background:none;white-space:nowrap;font-size:.95rem}
+.btn-navy{background:var(--navy);color:var(--bg)}
+.btn-yellow{background:var(--yellow);color:#151823}
+.btn-line{border-color:var(--line);color:var(--ink)}
+.btn-line:hover{border-color:var(--blue);color:var(--blue)}
+.ml{margin-left:auto}
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);resize:vertical;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.muted{color:var(--muted);font-size:.9rem}
+.warn{background:#FFF4D6;color:#5A4300;border-radius:10px;padding:8px 12px;font-weight:600;font-size:.92rem;margin-top:10px}
+.list{display:grid;gap:8px;margin-top:12px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.item.done{opacity:.55;background:var(--green-soft)}
+.item input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.item h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.item .meta{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.code{font-weight:700;letter-spacing:.08em;color:var(--blue);font-variant-numeric:tabular-nums}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.right .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.qty{display:flex;align-items:center;gap:6px;font-size:.9rem}
+.qty button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.price{font-family:var(--f-display);font-size:1.3rem;color:var(--navy);line-height:1}
+.alt{display:block;margin-top:6px;font-size:.85rem;color:var(--pink);font-weight:600}
+.alt select{margin-left:4px;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--ink);font-weight:400}
+.totals{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:2px solid var(--line)}
+.totals strong{font-family:var(--f-display);font-weight:400;font-size:1.8rem;color:var(--navy)}
+.search{display:flex;gap:8px;margin-top:10px}
+.search input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.hits{display:grid;gap:6px;margin-top:10px;max-height:340px;overflow-y:auto}
+.hit{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.hit div{min-width:0}
+.hit b{display:block;overflow-wrap:anywhere;font-size:.95rem}
+.hit small{color:var(--muted);overflow-wrap:anywhere}
+.empty{color:var(--muted);text-align:center;padding:18px}
+@media (max-width:680px){
+  .item{grid-template-columns:auto 1fr}
+  .right{grid-column:1/-1;align-items:stretch}
+  .right .acts{justify-content:flex-start}
+  .step p{padding-left:0}
+}
+@media print{header,.no-print{display:none!important}.item{break-inside:avoid}}
+</style>
+
+<header><div class="wrap">
+  <div><h1>Panel de impresión</h1><small>Apuntes UTN · uso interno BZ</small></div>
+  <a class="btn btn-yellow" href="https://bzprintsf-commits.github.io/utn/" target="_blank" rel="noopener">Ver catálogo</a>
+</div></header>
+
+<main class="wrap">
+  <section class="card no-print">
+    <div class="step"><span class="num">1</span><h2>Conectar con el repositorio</h2>
+      <a class="btn btn-navy ml" id="connect" href="#" target="_blank" rel="noopener">Abrir repositorio del CEUT</a>
+      <p>Hacelo una vez al empezar el día en este navegador. Después cada archivo se abre directo. Si un archivo pide iniciar sesión, tocá este botón de nuevo.</p></div>
+  </section>
+
+  <section class="card">
+    <div class="step no-print"><span class="num">2</span><h2>Pegá el pedido de WhatsApp</h2>
+      <p>Los códigos vienen entre corchetes, por ejemplo [6MR9SN]. También podés escribir solo los códigos, separados por espacios.</p></div>
+    <textarea id="order" class="no-print" placeholder="Pegá acá el mensaje del cliente…" aria-label="Pedido"></textarea>
+    <div class="row no-print"><button class="btn btn-navy" id="load" type="button">Armar lista</button><button class="btn btn-line" id="clear" type="button">Empezar otro pedido</button><span class="muted" id="who"></span></div>
+    <div class="warn" id="unknown" hidden></div>
+    <div class="list" id="list"></div>
+    <div class="totals" id="totals" hidden>
+      <span><span class="muted">Archivos</span><br><b id="tFiles">0</b></span>
+      <span><span class="muted">Hojas a imprimir</span><br><b id="tSheets">0</b></span>
+      <span><span class="muted">Impresos</span><br><b id="tDone">0</b></span>
+      <span><span class="muted">Total ($87 la hoja)</span><br><strong id="tTotal">$ 0</strong></span>
+      <span class="muted">Anillado aparte</span>
+    </div>
+  </section>
+
+  <section class="card no-print">
+    <div class="step"><span class="num">3</span><h2>Buscar un apunte a mano</h2><p>Por nombre, materia o código. Sirve para pedidos que llegan sin código.</p></div>
+    <div class="search"><input id="q" type="text" placeholder="Ej.: análisis 2 parcial, 6MR9SN" aria-label="Buscar apunte" autocomplete="off"></div>
+    <div class="hits" id="hits"></div>
+  </section>
+</main>
+
+<script>
+const PER_SHEET = 87;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = n => new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(n);
+const norm = s => s.toLocaleLowerCase("es-AR").normalize("NFD").replace(/\p{M}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} } };
+
+let P, BY = new Map(), ALL = [];
+let state = store.get("bz-panel", {items:[], who:""});   // items: [{c, q, done}]
+
+const sheets = d => d.p ? Math.ceil(d.p/2) : 0;
+const fileUrl = d => "https://frsfutneduar-my.sharepoint.com" + encodeURI(P.root + "/" + d.path).replace(/#/g,"%23");
+const downUrl = d => `${P.base}/_layouts/15/download.aspx?UniqueId=${d.id}`;
+const folderUrl = d => `${P.base}/_layouts/15/onedrive.aspx?id=${encodeURIComponent(P.root + "/" + d.path.split("/").slice(0,-1).join("/"))}`;
+
+/* Lee el pedido de WhatsApp. Cada línea del catálogo es:
+   • 2 x [CÓDIGO] Título — Materia (Año) · N pág. · $ X      (el código puede no venir)
+   Sin código, se busca por título + materia + año. Si hay varios archivos con ese nombre,
+   se elige el de la carpeta más usada en el resto del pedido y se deja elegir otro. */
+const LINE = /^\s*[•\-*]?\s*(\d+)\s*x\s*(?:\[([A-Z0-9]{6})\]\s*)?(.+?)\s+—\s+(.+?)(?:\s+\(([^()]*)\))?\s*(?:·|$)/i;
+function parseOrder(text){
+  const lines = [], unknown = [];
+  for(const raw of text.split(/\r?\n/)){
+    const m = raw.match(LINE); if(!m) continue;
+    const [, q, code, title, mat, lvl] = m;
+    if(code && BY.has(code.toUpperCase())){ lines.push({q:+q, cands:[code.toUpperCase()]}); continue; }
+    const nt = norm(title), nm = norm(mat), nl = lvl ? norm(lvl) : null;
+    let cands = ALL.filter(d=>d._t===nt && d._m===nm && (nl===null || d._l===nl || !d._l));
+    if(!cands.length) cands = ALL.filter(d=>d._t===nt && d._m===nm);
+    if(!cands.length) cands = ALL.filter(d=>d._t===nt);
+    // copias idénticas del mismo archivo en otra carpeta (mismo tamaño y páginas): queda una sola
+    const seenFile = new Set();
+    cands = cands.filter(d=>{ const k = `${d.size}|${d.p}`; if(seenFile.has(k)) return false; seenFile.add(k); return true; });
+    if(cands.length) lines.push({q:+q, cands:cands.map(d=>d.c)}); else unknown.push(title.trim());
+  }
+  // códigos sueltos (si no hay líneas con formato de pedido)
+  if(!lines.length) for(const t of text.toUpperCase().split(/[^A-Z0-9]+/)) if(t.length===6 && BY.has(t)) lines.push({q:1, cands:[t]});
+  // sección de la materia que aparece en más líneas del pedido (ej.: "Ejercicios" o "TPs Terminados")
+  const secs = new Map();
+  for(const l of lines) for(const s of new Set(l.cands.map(c=>BY.get(c).sec))) secs.set(s,(secs.get(s)||0)+1);
+  const used = new Set(state.items.map(x=>x.c));
+  const picked = lines.map(l=>{
+    let opts = l.cands.filter(c=>!used.has(c)); if(!opts.length) opts = l.cands;
+    opts.sort((a,b)=>(secs.get(BY.get(b).sec)||0)-(secs.get(BY.get(a).sec)||0));
+    used.add(opts[0]);
+    return {c:opts[0], q:l.q, alts:l.cands.length>1 ? l.cands : null};
+  });
+  const who = (text.match(/Nombre:\s*(.+)/i)||[])[1]||"";
+  const mode = (text.match(/\((blanco y negro|color)[^)]*\)/i)||[])[1]||"";
+  return {picked, unknown, who:who.trim(), mode};
+}
+
+function render(){
+  const items = state.items.filter(x=>BY.has(x.c));
+  $("who").textContent = [state.who && `Cliente: ${state.who}`, state.mode && `Impresión: ${state.mode}`].filter(Boolean).join(" · ");
+  $("list").innerHTML = items.length ? items.map(x=>{ const d = BY.get(x.c); return `
+    <article class="item${x.done?" done":""}">
+      <input type="checkbox" data-done="${x.c}" ${x.done?"checked":""} aria-label="Marcar como impreso">
+      <div style="min-width:0"><h3>${esc(d.t)}</h3><div class="meta"><span class="code">${d.c}</span> · ${esc(d.where)} · ${d.e.toUpperCase()}${d.p?` · ${d.p} pág. · ${sheets(d)} hoja${sheets(d)===1?"":"s"}`:" · páginas a contar"}</div>
+        ${x.alts?`<label class="alt no-print">Hay ${x.alts.length} archivos con este nombre: <select data-alt="${x.c}">${x.alts.map(c=>{ const a = BY.get(c); return `<option value="${c}" ${c===x.c?"selected":""}>${esc(a.dir.split("/").slice(-2).join(" / ") || a.where)} · ${a.p||"?"} pág.</option>`; }).join("")}</select></label>`:""}</div>
+      <div class="right">
+        <div class="acts no-print"><a class="btn btn-navy" href="${fileUrl(d)}" target="_blank" rel="noopener">Abrir para imprimir</a><a class="btn btn-line" href="${downUrl(d)}" target="_blank" rel="noopener">Descargar</a><a class="btn btn-line" href="${folderUrl(d)}" target="_blank" rel="noopener">Carpeta</a></div>
+        <div class="qty"><button class="no-print" type="button" data-q="${x.c}" data-d="-1" aria-label="Una copia menos">−</button><span>${x.q} copia${x.q===1?"":"s"}</span><button class="no-print" type="button" data-q="${x.c}" data-d="1" aria-label="Una copia más">+</button></div>
+        ${x.term?`<span class="alt" style="color:var(--navy)">⟳ ${x.term}</span>`:""}<span class="price">${d.p?money(sheets(d)*PER_SHEET*x.q):"A cotizar"}</span>
+      </div>
+    </article>`; }).join("") : `<p class="empty">Pegá un pedido y tocá “Armar lista”, o agregá apuntes desde el buscador.</p>`;
+  const sh = items.reduce((a,x)=>a+sheets(BY.get(x.c))*x.q,0);
+  $("totals").hidden = !items.length;
+  $("tFiles").textContent = items.length;
+  $("tSheets").textContent = sh.toLocaleString("es-AR");
+  $("tDone").textContent = `${items.filter(x=>x.done).length} de ${items.length}`;
+  $("tTotal").textContent = money(sh*PER_SHEET) + (items.some(x=>!BY.get(x.c).p) ? " + a cotizar" : "");
+  store.set("bz-panel", state);
+}
+
+function addCode(c, q=1){
+  const it = state.items.find(x=>x.c===c);
+  if(it) it.q += q; else state.items.push({c, q, done:false});
+}
+
+$("load").onclick = ()=>{
+  const {picked, unknown, who, mode} = parseOrder($("order").value);
+  for(const p of picked){ addCode(p.c, p.q); if(p.alts){ const it = state.items.find(x=>x.c===p.c); it.alts = p.alts; } }
+  if(who) state.who = who;
+  if(mode) state.mode = mode.toLowerCase();
+  $("unknown").hidden = !unknown.length;
+  $("unknown").textContent = unknown.length ? `No encontré ${unknown.length===1?"este apunte":"estos apuntes"}: ${unknown.join(" · ")}. Buscalos abajo a mano.` : "";
+  if(!picked.length && !unknown.length){ $("unknown").hidden = false; $("unknown").textContent = "No reconocí ningún apunte en el texto. Pegá el mensaje completo del pedido."; }
+  render();
+};
+$("clear").onclick = ()=>{ state = {items:[], who:"", mode:""}; $("order").value = ""; $("unknown").hidden = true; render(); };
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.q){ const it = state.items.find(x=>x.c===b.dataset.q); if(it){ it.q += +b.dataset.d; if(it.q<=0) state.items = state.items.filter(x=>x!==it); render(); } }
+  if(b.dataset.add){ addCode(b.dataset.add); render(); b.textContent = "✓ Agregado"; }
+});
+document.addEventListener("change", e=>{
+  const a = e.target.dataset.alt;
+  if(a){ const it = state.items.find(x=>x.c===a); if(it){ it.c = e.target.value; render(); } return; }
+  const c = e.target.dataset.done; if(!c) return;
+  const it = state.items.find(x=>x.c===c); if(it){ it.done = e.target.checked; render(); }
+});
+let qT;
+$("q").addEventListener("input", e=>{ clearTimeout(qT); qT = setTimeout(()=>{
+  const ws = norm(e.target.value).split(" ").filter(Boolean);
+  if(!ws.length){ $("hits").innerHTML = ""; return; }
+  const hits = ALL.filter(d=>ws.every(w=>d._s.includes(w))).slice(0,40);
+  $("hits").innerHTML = hits.length ? hits.map(d=>`<div class="hit"><div><b>${esc(d.t)}</b><small><span class="code">${d.c}</span> · ${esc(d.where)}${d.p?` · ${d.p} pág.`:""}</small></div><button class="btn btn-line" type="button" data-add="${d.c}">+ Agregar</button></div>`).join("") : `<p class="empty">Sin resultados.</p>`;
+}, 200); });
+
+/* Link de la planilla / del mail: #pedido=UT-0007&c=CODIGO*2*a,CODIGO*1*n  (a = anillado, p = anillado pro, n = sin anillar) */
+function fromHash(){
+  const h = new URLSearchParams(location.hash.slice(1)); const c = h.get("c"); if(!c) return;
+  const TERM = {a:"anillado", p:"anillado pro", n:""};
+  state = {items:[], who: h.get("pedido") ? "Pedido " + h.get("pedido") : "", mode:"color doble faz"};
+  for(const part of c.split(",")){ const [code, q, t] = part.split("*"); if(BY.has(code)){ addCode(code, Math.max(1, parseInt(q,10)||1)); const it = state.items.find(x=>x.c===code); if(TERM[t]) it.term = TERM[t]; } }
+}
+window.addEventListener("hashchange", ()=>{ fromHash(); render(); });
+fetch("panel.json").then(r=>r.json()).then(p=>{
+  P = p; $("connect").href = p.repo;
+  ALL = p.docs.map(r=>({c:r[0], t:r[1], where:r[2], p:r[3], e:r[4], id:r[5], path:r[6], lvl:r[7]||"", mat:r[8]||"", sec:r[9]||"", size:r[10]||0}));
+  ALL.forEach(d=>{ d._s = norm(`${d.c} ${d.t} ${d.where}`); d._t = norm(d.t); d._m = norm(d.mat); d._l = norm(d.lvl); d.dir = d.path.split("/").slice(0,-1).join("/"); BY.set(d.c, d); });
+  fromHash(); render();
+}).catch(()=>{ $("list").innerHTML = `<p class="empty">No se pudo cargar la lista de apuntes. Recargá la página.</p>`; });
+</script>
+

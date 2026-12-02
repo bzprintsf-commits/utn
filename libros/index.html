@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Apuntes, parciales y libros de la UTN Santa Fe, impresos a color por BZ Print. Comprá online.">
+<title>Apuntes UTN · BZ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: cabecera con pedido → portada (buscador + precio por hoja) → carreras → años → materias → apuntes de la materia (con vista previa) | resultados de búsqueda. Overlays: vista previa, pedido. Datos en data.json; páginas de muestra en hojas img/sNNN.webp */
+:root{
+  --bg:#F2F3F8; --paper:#FFFFFF; --ink:#151823; --muted:#5B6075; --line:#DCDFEA;
+  --navy:#14215E; --blue:#3F51C9; --blue-soft:#E3E7FB; --yellow:#F7B500; --pink:#E0245E;
+  --green:#1FA855; --green-soft:#DDF5E6; --green-ink:#126B35;
+  --gridline:rgba(35,71,214,.07); --night:#0A0F2E; --neon:#3D5BFF; --rip:#2347D6;
+  --f-display:"Anton","Impact","Arial Narrow",sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1018; --paper:#171A26; --ink:#ECEEF6; --muted:#9EA3BA; --line:#2A2F44;
+  --navy:#B9C3FF; --blue:#6E7EF0; --blue-soft:#222A55; --yellow:#FFC93C; --pink:#FF5A8A;
+  --green-soft:#16331F; --green-ink:#7BE0A0; --gridline:rgba(110,126,240,.08); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1018; --paper:#171A26; --ink:#ECEEF6; --muted:#9EA3BA; --line:#2A2F44;
+  --navy:#B9C3FF; --blue:#6E7EF0; --blue-soft:#222A55; --yellow:#FFC93C; --pink:#FF5A8A;
+  --green-soft:#16331F; --green-ink:#7BE0A0; --gridline:rgba(110,126,240,.08); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--gridline) 1px,transparent 1px),linear-gradient(90deg,var(--gridline) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed;color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1;color:var(--navy)}
+.eyebrow{display:block;font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:1rem;border-radius:999px;padding:10px 18px;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap;background:none}
+.btn-wa{background:var(--green);color:#fff}.btn-wa:hover{background:#178A45}
+.btn-navy{background:var(--navy);color:var(--bg)}.btn-navy:hover{opacity:.9}
+.btn-line{border-color:var(--navy);color:var(--navy)}.btn-line:hover{background:var(--blue-soft)}
+.btn-yellow{background:var(--yellow);color:#151823}
+.linkbtn{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
+
+/* Cabecera */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--bg)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto;min-width:0}
+.brand img{height:34px;width:auto;display:block}
+.brand strong{display:block;font-weight:700;line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:.82rem;line-height:1.2}
+.other-link{font-weight:700;font-size:.92rem;text-decoration:none;color:var(--blue)}
+.cart-btn b{background:var(--yellow);color:#151823;border-radius:999px;font-size:.8rem;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px}
+
+/* Portada */
+.hero-band{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(120% 90% at 85% 0%,#1A2A8A 0%,transparent 55%),radial-gradient(80% 70% at 0% 100%,#14215E 0%,transparent 60%),var(--night);color:#ECEEF6;border-bottom:4px solid var(--neon);box-shadow:0 6px 28px -4px var(--neon)}
+.hero-band::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(61,91,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(61,91,255,.14) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.rip{position:absolute;z-index:-1;pointer-events:none}
+.rip.r1{right:-30px;top:-20px;width:min(42vw,420px);height:110px;background:var(--rip);clip-path:polygon(0 0,100% 0,100% 100%,92% 78%,84% 96%,74% 70%,62% 88%,50% 62%,38% 84%,26% 58%,14% 76%,4% 40%)}
+.rip.r2{left:-20px;bottom:-10px;width:min(30vw,260px);height:60px;background:var(--yellow);clip-path:polygon(0 100%,100% 100%,94% 70%,82% 82%,70% 48%,56% 66%,44% 30%,30% 52%,18% 20%,6% 44%,0 10%)}
+.intro{padding-block:40px 36px;display:grid;gap:18px}
+.intro .eyebrow{color:var(--yellow)}
+.intro h1{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(2.4rem,7.5vw,4.6rem);line-height:.95;color:#fff;max-width:16ch}
+.intro h1 em{font-style:normal;background:var(--yellow);color:#151823;padding:0 .12em;display:inline-block;transform:rotate(-1.5deg)}
+.intro p{margin:0;color:#C9CDE0;max-width:60ch;font-size:1.1rem}
+.price-chip{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.price-chip span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:600}
+.price-chip b{color:var(--yellow)}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 6px 6px 16px;max-width:760px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.search svg{width:22px;height:22px;color:#5B6075;flex:none}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:400 1.1rem var(--f-body);color:#151823;padding:12px 0;outline:none}
+.search button{border:0;background:#E3E7FB;color:#14215E;border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:1.3rem}
+
+/* Navegación */
+section{padding-block:32px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-weight:600;margin-bottom:14px}
+.crumbs button{border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;padding:0}
+.careers{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.career{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;position:relative;overflow:hidden}
+.career:hover{border-color:var(--blue)}
+.career::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:var(--c,var(--blue));opacity:.18}
+.career strong{font-family:var(--f-display);font-weight:400;font-size:1.6rem;text-transform:uppercase;line-height:1;color:var(--navy)}
+.career small{color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:16px 0 18px;scrollbar-width:thin}
+.chip{flex:none;font:600 .95rem var(--f-body);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mat{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;min-width:0}
+.mat:hover{border-color:var(--blue)}
+.mat strong{font-weight:700;line-height:1.25;min-width:0}
+.mat em{font-style:normal;flex:none;background:var(--blue-soft);color:var(--navy);font-weight:700;font-size:.85rem;border-radius:999px;padding:2px 10px}
+.sec-title{font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.docs{display:grid;gap:10px}
+.doc{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.doc.added{outline:3px solid var(--green)}
+.thumb{width:72px;aspect-ratio:240/340;border-radius:6px;border:1px solid var(--line);background-color:#fff;background-repeat:no-repeat;cursor:pointer;padding:0;position:relative;overflow:hidden}
+.thumb.none{display:grid;place-content:center;background:var(--blue-soft);color:var(--navy);font-family:var(--f-display);font-size:1rem;cursor:default}
+.doc .meta{min-width:0}
+.doc h3{font-size:1rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.doc .path{color:var(--muted);font-size:.85rem;margin-top:2px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--blue-soft);color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+.tag.ext{background:var(--line);color:var(--ink)}
+.doc .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.price{font-family:var(--f-display);font-size:1.45rem;color:var(--navy);line-height:1;white-space:nowrap}
+.price.ask{font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--muted)}
+.acts{display:flex;gap:6px}
+.add{border:0;border-radius:10px;background:var(--navy);color:var(--bg);font-weight:700;padding:8px 12px;cursor:pointer;font-size:.9rem;white-space:nowrap}
+.add.ok{background:var(--green);color:#fff}
+.prev{border:1px solid var(--line);border-radius:10px;background:transparent;padding:8px 12px;cursor:pointer;font-weight:700;font-size:.9rem;white-space:nowrap}
+.prev:hover{border-color:var(--blue);color:var(--blue)}
+.more{display:block;margin:18px auto 0}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty h3{font-family:var(--f-display);font-weight:400;font-size:1.7rem;color:var(--navy);text-transform:uppercase}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.how article{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:12px}
+.how span{font-family:var(--f-display);font-size:2rem;color:var(--blue);line-height:1}
+.how p{margin:2px 0 0;color:var(--muted)}
+.loading{color:var(--muted);padding:24px 0}
+
+/* Vista previa */
+.backdrop{position:fixed;inset:0;z-index:50;background:rgba(10,12,20,.7);display:flex}
+.pv{margin:auto;background:var(--paper);border-radius:22px;width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;position:relative}
+.pv-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px;background:var(--paper);border-bottom:1px solid var(--line)}
+.pv-head h2{font-family:var(--f-body);font-weight:700;text-transform:none;font-size:1.25rem;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.pv-head p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.x{border:0;background:var(--blue-soft);color:var(--navy);width:38px;height:38px;border-radius:50%;font-size:1.4rem;cursor:pointer;flex:none}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,290px));justify-content:center;gap:14px;padding:18px;background:color-mix(in srgb,var(--blue-soft) 50%,var(--paper))}
+.page{position:relative;aspect-ratio:240/340;border-radius:8px;background-color:#fff;background-repeat:no-repeat;box-shadow:0 6px 18px rgba(20,33,94,.18)}
+.page small{position:absolute;left:8px;bottom:8px;background:rgba(20,33,94,.85);color:#fff;font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 8px}
+.page.locked{display:grid;place-content:center;text-align:center;padding:16px;background:repeating-linear-gradient(0deg,#e9ecf6 0 10px,#f6f7fb 10px 20px);filter:none;color:#14215E}
+.page.locked::before{content:"";position:absolute;inset:0;border-radius:8px;backdrop-filter:blur(3px)}
+.page.locked div{position:relative;display:grid;gap:8px;justify-items:center}
+.page.locked strong{font-family:var(--f-display);font-size:1.6rem;line-height:1;text-transform:uppercase}
+.pv-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;border-top:1px solid var(--line)}
+.pv-foot .calc{color:var(--muted)}
+.pv-foot .calc b{color:var(--ink)}
+
+/* Pedido */
+.drawer{margin-left:auto;width:min(440px,100%);height:100%;background:var(--paper);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.d-head{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.d-head p{margin:2px 0 0;color:var(--muted)}
+.c-list{flex:1;overflow-y:auto;padding:8px 18px}
+.c-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.c-item .thumb{width:48px;flex:none}
+.c-item h3{font-size:.95rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.c-item small{display:block;color:var(--muted);font-size:.82rem}
+.qty{display:flex;align-items:center;gap:10px;margin-top:6px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.d-foot{padding:14px 18px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.d-foot label{font-weight:600;font-size:.92rem;display:flex;flex-direction:column;gap:4px}
+.d-foot input{font:400 1rem var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.total{display:flex;justify-content:space-between;align-items:baseline}
+.total strong{font-family:var(--f-display);font-weight:400;font-size:1.8rem;color:var(--navy)}
+.d-foot p{margin:0;color:var(--muted);font-size:.85rem}
+.note{background:var(--blue-soft);color:var(--navy);border-radius:10px;padding:8px 12px;font-weight:600;font-size:.9rem}
+.clear{border:0;background:none;color:var(--pink);font-weight:700;cursor:pointer}
+.float-cart{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;align-items:center;gap:12px;background:var(--navy);color:var(--bg);border:0;border-radius:999px;padding:10px 22px 10px 16px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 110px)}
+.float-cart strong{display:block;line-height:1.1}
+.float-cart small{display:block;opacity:.85;line-height:1.1}
+.float-wa{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:35;width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.float-wa svg{width:30px;height:30px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(80px + env(safe-area-inset-top,0px));z-index:60;background:#151823;color:#fff;font-weight:600;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 32px)}
+footer{padding-block:24px 120px;color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+
+@media (max-width:700px){
+  .brand small{display:none}
+  .cart-btn .lbl{display:none}
+  .doc{grid-template-columns:56px 1fr}
+  .thumb{width:56px}
+  .doc .side{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio"><img src="img/logo-bz.png" alt="BZ Print"><span><strong id="brandTitle">Apuntes UTN</strong><small>UTN FRSF · impresos a color en BZ</small></span></a>
+    <a class="other-link" id="otherLink" href="#" target="_blank" rel="noopener"></a>
+    <button class="btn btn-navy cart-btn" id="cartBtn" type="button">🛒 <span class="lbl">Mi pedido</span> <b id="cartCount" hidden>0</b></button>
+  </div>
+</header>
+
+<main id="inicio">
+  <div class="hero-band"><span class="rip r1" aria-hidden="true"></span><span class="rip r2" aria-hidden="true"></span>
+    <div class="wrap intro">
+      <span class="eyebrow" id="heroEyebrow">Repositorio de apuntes · UTN Santa Fe</span>
+      <h1 id="heroTitle">Tus apuntes de la UTN, <em>impresos en BZ</em></h1>
+      <p id="heroLead">Buscá por carrera, año y materia, mirá las primeras páginas y armá tu pedido. Lo imprimimos a color y doble faz, y lo retirás en un Punto BZ o te lo enviamos.</p>
+      <div class="price-chip"><span><b>$87</b> la hoja doble faz a color</span><span>Anillado opcional, con precio al instante</span></div>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="text" inputmode="search" placeholder="Buscá una materia, tema o apunte (ej.: análisis 2 parcial)" aria-label="Buscar apuntes" autocomplete="off"><button type="button" id="qClear" aria-label="Borrar búsqueda" hidden>×</button></label>
+    </div>
+  </div>
+
+  <section id="explorar">
+    <div class="wrap">
+      <nav class="crumbs" id="crumbs" aria-label="Ubicación"></nav>
+      <div id="view"><p class="loading">Cargando el repositorio…</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="eyebrow">Cómo pedir</span><h2>Del repositorio a tu mano</h2>
+      <div class="how" style="margin-top:16px">
+        <article><span>1</span><div><strong>Elegí tus apuntes</strong><p>Mirá la vista previa y sumalos al pedido. El precio sale por cantidad de páginas.</p></div></article>
+        <article><span>2</span><div><strong>Pagalo online</strong><p>Elegí si lo querés anillado, dónde lo recibís y pagá online con Mercado Pago o transferencia.</p></div></article>
+        <article><span>3</span><div><strong>Retiralo impreso</strong><p>En un Punto BZ o con envío a domicilio, de lunes a viernes desde las 15 hs.</p></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>BZ Print · Santa Fe · pedidos por WhatsApp</span>
+    <span>Material del repositorio de apuntes del CEUT · UTN FRSF</span>
+  </div>
+</footer>
+
+<button class="float-cart" id="floatCart" type="button" hidden><span>🛒</span><span><strong id="fcTitle">Ver mi pedido</strong><small id="fcTotal"></small></span></button>
+<a class="float-wa" id="floatWa" href="#" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg></a>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="backdrop" id="pvWrap" hidden><div class="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle" id="pv"></div></div>
+
+<div class="backdrop" id="cartWrap" hidden>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="d-head"><div><h2 id="cartTitle">Mi pedido</h2><p id="cartSub">0 apuntes</p></div><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="c-list" id="cartList"></div>
+    <div class="d-foot" id="cartFoot">
+      <label>Tu nombre<input id="custName" placeholder="Escribí tu nombre" autocomplete="name"></label>
+      <div class="total"><span>Total estimado</span><strong id="cartTotal">$ 0</strong></div>
+      <p class="note">Impresión a color doble faz. Elegí el anillado en cada apunte.</p>
+      <p id="askNote" hidden>Los apuntes con "precio a consultar" se cotizan por WhatsApp.</p>
+      <div class="total" id="anRow" hidden><span>Anillados</span><strong id="anTotal" style="font-size:1.2rem">$ 0</strong></div>
+      <button class="btn btn-navy" id="buyBtn" type="button">Finalizar compra y pagar</button>
+      <a class="btn btn-line" id="sendOrder" href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      <button class="clear" type="button" id="emptyCart">Vaciar pedido</button>
+    </div>
+  </aside>
+</div>
+
+<script src="https://bzprintsf-commits.github.io/pedidos/tienda.js"></script>
+<script>
+const WA = "5493426128483";
+// links de las dos páginas (apuntes y libros) y del catálogo de librería
+const LINKS = { apuntes:"https://bzprintsf-commits.github.io/utn/", libros:"https://bzprintsf-commits.github.io/utn/libros/", catalogo:"https://bzprintsf-commits.github.io/catalogo/" };
+const PER_SHEET = 87, PAGE = 40;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = n => new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(Math.round(n));
+const waLink = m => `https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} } };
+const norm = s => s.toLocaleLowerCase("es-AR").normalize("NFD").replace(/\p{M}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
+const slug = s => norm(s).replace(/\s+/g,"-");
+const CAREER_COLOR = {"Ingeniería en Sistemas":"#2347D6","Ingeniería Civil":"#F7B500","Ingeniería Eléctrica":"#E0245E","Ingeniería Industrial":"#1FA855","Ingeniería Mecánica":"#14215E","Materias básicas":"#3F51C9","Ingreso":"#F7B500","Electivas generales":"#E0245E","Libros":"#2347D6","Otros":"#5B6075"};
+
+let D, CELL, KIND, DOCS = [];   // DOCS: {i,t,m,s,p,e,sh,sl,nt,kb,_n}
+const st = { car:null, lvl:null, mat:null, q:"", shown:PAGE };
+let cart = [], custName = store.get("bz-nombre","");
+
+/* ===== precios ===== */
+// se cobra por hoja doble faz: una hoja con una sola carilla impresa se cobra entera
+const sheetsOf = d => Math.ceil(d.p / 2);
+const priceOf = d => d.p ? sheetsOf(d) * PER_SHEET : 0;
+const priceTxt = d => d.p ? money(priceOf(d)) : "Precio a consultar";
+
+/* ===== miniaturas (hojas de 3 columnas x N filas) ===== */
+function spriteStyle(d, page){
+  const [cw, ch, per, cols] = CELL;
+  return `background-image:url(img/s${String(d.sh).padStart(3,"0")}.webp);background-size:${cols*100}% ${per*100}%;background-position:${cols>1?page/(cols-1)*100:0}% ${per>1?d.sl/(per-1)*100:0}%`;
+}
+const thumbHTML = d => d.nt
+  ? `<button class="thumb" type="button" data-pv="${d.i}" aria-label="Vista previa de ${esc(d.t)}" style="${spriteStyle(d,0)}"></button>`
+  : `<span class="thumb none" aria-hidden="true">${esc(d.e.toUpperCase())}</span>`;
+
+/* ===== navegación ===== */
+const matName = m => D.mats[m][2];
+function careers(){
+  const map = new Map();
+  for(const d of DOCS){ const c = D.mats[d.m][0]; map.set(c, (map.get(c)||0)+1); }
+  return [...map];
+}
+function levelsOf(car){
+  const set = new Map();
+  for(const d of DOCS){ const [c,l] = D.mats[d.m]; if(c===car) set.set(l,(set.get(l)||0)+1); }
+  const order = l => /^\d/.test(l) ? parseInt(l) : (l==="Electivas"?50:60);
+  return [...set].sort((a,b)=>order(a[0])-order(b[0]) || a[0].localeCompare(b[0],"es"));
+}
+function matsOf(car, lvl){
+  const set = new Map();
+  for(const d of DOCS){ const [c,l] = D.mats[d.m]; if(c===car && l===lvl) set.set(d.m,(set.get(d.m)||0)+1); }
+  return [...set].sort((a,b)=>matName(a[0]).localeCompare(matName(b[0]),"es"));
+}
+
+function docRow(d, showPath){
+  const [c,l,m] = D.mats[d.m];
+  const path = showPath ? [c, l, m, D.secs[d.s]].filter(Boolean).join(" · ") : D.secs[d.s];
+  const inCart = cart.some(x=>x.i===d.i);
+  return `<article class="doc" data-doc="${d.i}">
+    ${thumbHTML(d)}
+    <div class="meta"><h3>${esc(d.t)}</h3>${path?`<div class="path">${esc(path)}</div>`:""}
+      <div class="tags">${d.p?`<span class="tag">${d.p} pág.</span><span class="tag">${sheetsOf(d)} hoja${sheetsOf(d)===1?"":"s"}</span>`:""}<span class="tag ext">${esc(d.e)}</span></div></div>
+    <div class="side"><span class="price${d.p?"":" ask"}">${priceTxt(d)}</span>
+      <div class="acts">${d.nt?`<button class="prev" type="button" data-pv="${d.i}">Vista previa</button>`:""}<button class="add${inCart?" ok":""}" type="button" data-add="${d.i}">${inCart?"✓ En el pedido":"+ Agregar"}</button></div></div>
+  </article>`;
+}
+
+function crumbs(){
+  const parts = [`<button type="button" data-go="home">${KIND==="libros"?"Libros":"Carreras"}</button>`];
+  if(st.q) parts.push(`<span>›</span><span>Búsqueda: “${esc(st.q)}”</span>`);
+  else {
+    if(st.car && KIND!=="libros") parts.push(`<span>›</span><button type="button" data-go="car">${esc(st.car)}</button>`);
+    if(st.lvl && st.mat!=null) parts.push(`<span>›</span><button type="button" data-go="lvl">${esc(st.lvl)}</button>`);
+    if(st.mat!=null) parts.push(`<span>›</span><span>${esc(matName(st.mat))}</span>`);
+  }
+  $("crumbs").innerHTML = parts.join(" ");
+}
+
+function render(){
+  if(!D) return;
+  crumbs();
+  const v = $("view");
+  if(st.q){ renderSearch(v); return; }
+  if(KIND==="libros" && !st.car) st.car = "Libros";
+  if(!st.car){
+    v.innerHTML = `<span class="eyebrow">Elegí tu carrera</span><h2>¿Qué estudiás?</h2>
+      <div class="careers" style="margin-top:16px">${careers().map(([c,n])=>`<button class="career" type="button" data-car="${esc(c)}" style="--c:${CAREER_COLOR[c]||"#3F51C9"}"><strong>${esc(c)}</strong><small>${n.toLocaleString("es-AR")} apuntes</small></button>`).join("")}</div>`;
+    return;
+  }
+  const lv = levelsOf(st.car);
+  if(st.lvl==null || !lv.some(([l])=>l===st.lvl)) st.lvl = lv[0][0];
+  if(st.mat==null){
+    v.innerHTML = `<span class="eyebrow">${KIND==="libros"?"Biblioteca":"Carrera"}</span><h2>${esc(st.car)}</h2>
+      ${lv.length>1 || lv[0][0] ? `<div class="tabs" role="group" aria-label="Año">${lv.map(([l,n])=>`<button class="chip" type="button" data-lvl="${esc(l)}" aria-pressed="${l===st.lvl}">${esc(l||"Todas")} <small>(${n})</small></button>`).join("")}</div>` : `<div style="height:16px"></div>`}
+      <div class="mats">${matsOf(st.car, st.lvl).map(([m,n])=>`<button class="mat" type="button" data-mat="${m}"><strong>${esc(matName(m))}</strong><em>${n}</em></button>`).join("")}</div>`;
+    return;
+  }
+  const list = DOCS.filter(d=>d.m===st.mat);
+  const bySec = new Map(); for(const d of list){ const k=D.secs[d.s]; if(!bySec.has(k)) bySec.set(k,[]); bySec.get(k).push(d); }
+  v.innerHTML = `<span class="eyebrow">${esc([st.car, st.lvl].filter(Boolean).join(" · "))}</span><h2>${esc(matName(st.mat))}</h2>
+    <p style="color:var(--muted);margin:6px 0 0">${list.length} archivos. Tocá una miniatura para ver las primeras páginas.</p>
+    ${[...bySec].map(([sec,ds])=>`<div class="sec-title">${esc(sec||"General")}</div><div class="docs">${ds.map(d=>docRow(d,false)).join("")}</div>`).join("")}`;
+}
+
+function renderSearch(v){
+  const words = norm(st.q).split(" ").filter(w=>w.length>0);
+  const hits = [];
+  for(const d of DOCS){
+    let s = 0, ok = true;
+    for(const w of words){
+      const inT = d._t.includes(w), inM = d._m.includes(w);
+      if(!inT && !inM){ ok = false; break; }
+      s += (inM?3:0) + (inT?2:0) + (d._m.startsWith(w)?2:0);
+    }
+    if(ok) hits.push([s,d]);
+  }
+  hits.sort((a,b)=>b[0]-a[0] || (b[1].nt-a[1].nt));
+  const show = hits.slice(0, st.shown).map(x=>x[1]);
+  v.innerHTML = hits.length
+    ? `<span class="eyebrow">Resultados</span><h2>${hits.length.toLocaleString("es-AR")} apuntes</h2><div class="docs" style="margin-top:16px">${show.map(d=>docRow(d,true)).join("")}</div>${hits.length>st.shown?`<button class="btn btn-line more" type="button" id="more">Ver más resultados</button>`:""}`
+    : `<div class="empty"><h3>No encontramos ese apunte</h3><p>Probá con el nombre de la materia o menos palabras. Si no está, consultanos.</p><a class="btn btn-wa" href="${waLink("Hola BZ, busco este apunte de la UTN: "+st.q)}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>`;
+}
+
+/* ===== vista previa ===== */
+function openPreview(i){
+  const d = DOCS[i]; if(!d) return;
+  const [c,l,m] = D.mats[d.m];
+  const rest = d.p ? d.p - d.nt : 0;
+  const inCart = cart.some(x=>x.i===d.i);
+  $("pv").innerHTML = `
+    <div class="pv-head"><div><h2 id="pvTitle">${esc(d.t)}</h2><p>${esc([c,l,m,D.secs[d.s]].filter(Boolean).join(" · "))}</p></div><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="pages">
+      ${Array.from({length:d.nt},(_,k)=>`<div class="page" role="img" aria-label="Página ${k+1}" style="${spriteStyle(d,k)}"><small>Pág. ${k+1}</small></div>`).join("")}
+      ${rest>0?`<div class="page locked"><div><strong>+${rest} páginas</strong><span>El resto lo tenés en la versión impresa.</span></div></div>`:""}
+    </div>
+    <div class="pv-foot">
+      <span class="calc">${d.p?`<b>${d.p} páginas</b> = ${sheetsOf(d)} hojas doble faz a color → <b>${money(priceOf(d))}</b>`:"Precio a consultar"} · anillado aparte</span>
+      <button class="btn ${inCart?"btn-line":"btn-navy"}" type="button" data-add="${d.i}">${inCart?"✓ Ya está en el pedido":"+ Agregar al pedido"}</button>
+    </div>`;
+  $("pvWrap").hidden = false;
+  $("pv").querySelector(".x").focus();
+}
+
+/* ===== pedido ===== */
+function saveCart(){ store.set(`bz-apuntes-${KIND}`, cart.map(x=>({i:x.i,id:x.id,q:x.q,term:x.term||"ninguna"}))); renderCart(); }
+function toggleCart(i){
+  const d = DOCS[i]; if(!d) return;
+  if(cart.some(x=>x.i===i)){ cart = cart.filter(x=>x.i!==i); toast("Quitado del pedido"); }
+  else { cart.push({i, id:key(d), q:1}); toast("Agregado al pedido"); }
+  saveCart();
+  document.querySelectorAll(`[data-add="${i}"]`).forEach(b=>{ const on = cart.some(x=>x.i===i); b.classList.toggle("ok", on && b.classList.contains("add")); b.textContent = on ? (b.classList.contains("add")?"✓ En el pedido":"✓ Ya está en el pedido") : (b.classList.contains("add")?"+ Agregar":"+ Agregar al pedido"); });
+}
+const key = d => `${d.m}|${d.t}`;
+function orderMsg(){
+  const lines = cart.map(x=>{ const d = DOCS[x.i]; const [c,l,m] = D.mats[d.m];
+    return `• ${x.q} x ${d.t} — ${m}${l?` (${l})`:""}${d.p?` · ${d.p} pág. · ${money(priceOf(d)*x.q)}`:" · precio a consultar"}`; });
+  const total = cart.reduce((a,x)=>a+priceOf(DOCS[x.i])*x.q,0);
+  return ["Hola BZ, quiero imprimir estos apuntes de la UTN (color, doble faz):", custName.trim()?`Nombre: ${custName.trim()}`:"", "", ...lines, "",
+    `TOTAL ESTIMADO: ${money(total)}${cart.some(x=>!DOCS[x.i].p)?" (sin los apuntes a consultar)":""}`, "¿Me cotizan el anillado aparte?"].filter((l,i,a)=>l!==""||a[i-1]!=="").join("\n");
+}
+let PR = null; // precios de anillado (de la web de pedidos)
+fetch("https://script.google.com/macros/s/AKfycbzfCmaFBx8oW39Ky4eg3Fz92gktO4IFFY5h47lJ849GJoH9nqg4OLRGqhppUuGgdwykeQ/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"getInit",args:[]})})
+  .then(r=>r.json()).then(j=>{ if(j.ok){ PR = j.data.P; renderCart(); } }).catch(()=>{});
+function anOf(d, term){
+  if(!PR || !d.p || !term || term==="ninguna") return 0;
+  const T = PR.anillado, max = T[T.length-1][0], h = sheetsOf(d), n = Math.ceil(h/max), hh = Math.ceil(h/n);
+  let pr = T[T.length-1][1]; for(const [lim,v] of T) if(hh<=lim){ pr = v; break; }
+  return n*pr + (term==="anillado_pro" ? n*PR.pro : 0);
+}
+function renderCart(){
+  const n = cart.reduce((a,x)=>a+x.q,0), an = cart.reduce((a,x)=>a+anOf(DOCS[x.i],x.term)*x.q,0), total = cart.reduce((a,x)=>a+priceOf(DOCS[x.i])*x.q,0) + an;
+  if($("anRow")){ $("anRow").hidden = !an; $("anTotal").textContent = money(an); }
+  $("cartCount").hidden = !n; $("cartCount").textContent = n;
+  $("floatCart").hidden = !n; $("fcTitle").textContent = `Ver mi pedido (${n})`; $("fcTotal").textContent = money(total);
+  $("cartSub").textContent = `${n} apunte${n===1?"":"s"}`;
+  $("cartTotal").textContent = money(total);
+  $("cartFoot").hidden = !cart.length;
+  $("askNote").hidden = !cart.some(x=>!DOCS[x.i].p);
+  if(cart.length) $("sendOrder").href = waLink(orderMsg());
+  $("cartList").innerHTML = cart.length ? cart.map(x=>{ const d = DOCS[x.i]; return `
+    <article class="c-item">${thumbHTML(d)}<div style="min-width:0;flex:1"><h3>${esc(d.t)}</h3><small>${esc(matName(d.m))}${d.p?` · ${d.p} pág.`:""}</small>
+      <strong>${d.p?money(priceOf(d)*x.q):"Precio a consultar"}</strong>
+      ${d.p?`<label style="display:block;margin-top:6px;font-size:.85rem;color:var(--muted)">Terminación <select data-term="${x.i}" style="font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="ninguna"${x.term==="anillado"||x.term==="anillado_pro"?"":" selected"}>Sin anillar</option><option value="anillado"${x.term==="anillado"?" selected":""}>Anillado${PR?" (+"+money(anOf(d,"anillado"))+")":""}</option><option value="anillado_pro"${x.term==="anillado_pro"?" selected":""}>Anillado pro${PR?" (+"+money(anOf(d,"anillado_pro"))+")":""}</option></select></label>`:""}
+      <div class="qty"><button type="button" data-qty="${x.i}" data-d="-1" aria-label="Una copia menos">−</button><span>${x.q} copia${x.q===1?"":"s"}</span><button type="button" data-qty="${x.i}" data-d="1" aria-label="Una copia más">+</button></div></div></article>`; }).join("")
+    : `<p style="text-align:center;color:var(--muted);padding:40px 0">Todavía no agregaste apuntes.</p>`;
+}
+let toastT;
+function toast(t){ $("toast").textContent = "✓ " + t; $("toast").hidden = false; clearTimeout(toastT); toastT = setTimeout(()=>$("toast").hidden=true, 2200); }
+
+/* ===== eventos ===== */
+document.addEventListener("click", e=>{
+  const t = e.target.closest("button"); if(!t) return;
+  const d = t.dataset;
+  if(d.car){ Object.assign(st,{car:d.car,lvl:null,mat:null}); render(); go(); }
+  else if(d.lvl!=null){ st.lvl = d.lvl; render(); }
+  else if(d.mat){ st.mat = +d.mat; render(); go(); location.hash = "m" + d.mat; }
+  else if(d.go){ if(d.go==="home") Object.assign(st,{car:null,lvl:null,mat:null,q:""}); if(d.go==="car") Object.assign(st,{lvl:null,mat:null}); if(d.go==="lvl") st.mat=null; $("q").value=st.q; render(); go(); }
+  else if(d.pv) openPreview(+d.pv);
+  else if(d.add) toggleCart(+d.add);
+  else if(d.qty){ const it = cart.find(x=>x.i===+d.qty); if(it){ it.q += +d.d; if(it.q<=0) cart = cart.filter(x=>x!==it); saveCart(); } }
+  else if(t.id==="more"){ st.shown += PAGE; render(); }
+  else if("close" in d) t.closest(".backdrop").hidden = true;
+});
+const go = ()=>setTimeout(()=>$("explorar").scrollIntoView({block:"start"}),30);
+document.querySelectorAll(".backdrop").forEach(b=>b.addEventListener("click", e=>{ if(e.target===b) b.hidden=true; }));
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.querySelectorAll(".backdrop").forEach(b=>b.hidden=true); });
+let qT;
+$("q").addEventListener("input", e=>{ clearTimeout(qT); qT = setTimeout(()=>{ st.q = e.target.value.trim(); st.shown = PAGE; $("qClear").hidden = !st.q; render(); }, 200); });
+$("qClear").onclick = ()=>{ $("q").value=""; st.q=""; $("qClear").hidden=true; render(); };
+$("cartBtn").onclick = $("floatCart").onclick = ()=>{ $("cartWrap").hidden=false; $("cartWrap").querySelector(".x").focus(); };
+$("emptyCart").onclick = ()=>{ cart=[]; saveCart(); render(); };
+$("custName").value = custName;
+$("custName").addEventListener("input", e=>{ custName = e.target.value; store.set("bz-nombre", custName); if(cart.length) $("sendOrder").href = waLink(orderMsg()); });
+$("floatWa").href = waLink("Hola BZ, tengo una consulta sobre los apuntes de la UTN.");
+
+$("cartList").addEventListener("change", e=>{ const s = e.target.closest("[data-term]"); if(!s) return; const it = cart.find(x=>x.i===+s.dataset.term); if(it){ it.term = s.value; saveCart(); } });
+$("buyBtn").onclick = ()=>{
+  if(!cart.length) return;
+  $("cartWrap").hidden = true;
+  BZTienda.checkout({kind:"utn", items: cart.map(x=>({src:KIND, i:x.i, id:x.id, q:x.q, term:x.term||"ninguna"})), onSent: ()=>{ cart = []; saveCart(); render(); }});
+};
+BZTienda.init("utn");
+
+/* ===== enlace directo a una materia: #m123 ===== */
+function fromHash(){
+  const m = location.hash.match(/^#m(\d+)$/);
+  if(m && D.mats[+m[1]]){ const [c,l] = D.mats[+m[1]]; Object.assign(st,{car:c,lvl:l,mat:+m[1],q:""}); render(); go(); }
+}
+window.addEventListener("hashchange", fromHash);
+
+/* ===== carga ===== */
+fetch("data.json").then(r=>r.json()).then(data=>{
+  D = data; KIND = data.kind; CELL = data.cell;
+  DOCS = data.docs.map((r,i)=>({i, t:r[0], m:r[1], s:r[2], p:r[3], e:r[4], sh:r[5], sl:r[6], nt:r[7], kb:r[8],
+    _t:norm(r[0]+" "+data.secs[r[2]]), _m:norm(data.mats[r[1]].join(" "))}));
+  if(KIND==="libros"){
+    $("brandTitle").textContent = "Libros UTN";
+    $("heroEyebrow").textContent = "Biblioteca del repositorio · UTN Santa Fe";
+    $("heroTitle").innerHTML = "Los libros de la carrera, <em>impresos en BZ</em>";
+    $("heroLead").textContent = "Buscá por título, autor o materia, mirá las primeras páginas y pedilo impreso a color y doble faz.";
+    $("q").placeholder = "Buscá un libro, autor o materia (ej.: Sears física)";
+  }
+  const other = KIND==="libros" ? ["apuntes","← Apuntes por carrera"] : ["libros","Libros →"];
+  if(LINKS[other[0]]){ $("otherLink").href = LINKS[other[0]]; $("otherLink").textContent = other[1]; } else $("otherLink").hidden = true;
+  const saved = store.get(`bz-apuntes-${KIND}`, []);
+  const byKey = new Map(DOCS.map(d=>[key(d),d]));
+  cart = saved.map(x=>{ const d = byKey.get(x.id); return d ? {i:d.i,id:x.id,q:x.q||1,term:x.term||"ninguna"} : null; }).filter(Boolean);
+  renderCart(); render(); fromHash();
+}).catch(()=>{ $("view").innerHTML = `<p class="loading">No pudimos cargar el repositorio. Escribinos por WhatsApp y te ayudamos.</p>`; });
+</script>
+
