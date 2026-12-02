@@ -236,9 +236,11 @@ $("q").addEventListener("input", e=>{ clearTimeout(qT); qT = setTimeout(()=>{
 /* Link de la planilla / del mail: #pedido=UT-0007&c=CODIGO*2*a,CODIGO*1*n  (a = anillado, p = anillado pro, n = sin anillar) */
 function fromHash(){
   const h = new URLSearchParams(location.hash.slice(1)); const c = h.get("c"); if(!c) return;
-  const TERM = {a:"anillado", p:"anillado pro", n:""};
+  // t = a|p|n|j + número de grupo: a1 = anillado principal del grupo 1, j1 = va dentro de ese anillado
+  const TERM = {a:"anillado", p:"anillado pro", n:"", j:"va dentro del anillado"};
   state = {items:[], who: h.get("pedido") ? "Pedido " + h.get("pedido") : "", mode:"color doble faz"};
-  for(const part of c.split(",")){ const [code, q, t] = part.split("*"); if(BY.has(code)){ addCode(code, Math.max(1, parseInt(q,10)||1)); const it = state.items.find(x=>x.c===code); if(TERM[t]) it.term = TERM[t]; } }
+  for(const part of c.split(",")){ const [code, q, t=""] = part.split("*"); if(BY.has(code)){ addCode(code, Math.max(1, parseInt(q,10)||1)); const it = state.items.find(x=>x.c===code);
+    const k = t.charAt(0), g = t.slice(1); if(TERM[k]) it.term = TERM[k] + (g ? (k==="j" ? " del grupo " : " · grupo ") + g : ""); } }
 }
 window.addEventListener("hashchange", ()=>{ fromHash(); render(); });
 fetch("panel.json").then(r=>r.json()).then(p=>{
